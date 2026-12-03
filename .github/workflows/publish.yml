@@ -1,12 +1,15 @@
 name: publish
-# Publishes @2mw/mcp to npm via OIDC trusted publishing — no token, no OTP, no staging.
+# One tag push publishes @2mw/mcp to npm (OIDC trusted publishing, no token/OTP/staging) AND refreshes
+# the official MCP Registry. The auto-ingesting directories (Glama, mcp.so, PulseMCP) then pull from npm
+# and the registry on their own. package.json is the single version source; the registry step syncs
+# server.json to it so the two can never drift. See docs/mcp-release.md in the monorepo.
 on:
   workflow_dispatch:
   push:
     tags: ['v*']
 permissions:
   contents: read
-  id-token: write        # OIDC exchange with npm (requires the configured Trusted Publisher)
+  id-token: write        # OIDC exchange with npm (needs the Trusted Publisher) AND with the MCP Registry
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -19,3 +22,17 @@ jobs:
       - run: npm install -g npm@latest   # OIDC trusted publishing needs npm >= 11.5
       - run: npm ci || npm install
       - run: npm publish --access public --provenance
+
+      # Refresh the official MCP Registry in the SAME run. Best-effort: a registry hiccup must never
+      # fail a successful npm publish (npm ran first). GitHub OIDC authenticates because the server
+      # name namespace io.github.f1tym1/* matches this repo's owner; no token needed.
+      - name: Refresh the official MCP Registry
+        continue-on-error: true
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          # Keep server.json's versions in lockstep with the npm package (single version source).
+          node -e "const fs=require('fs');const s=JSON.parse(fs.readFileSync('server.json'));s.version='$VER';if(s.packages&&s.packages[0])s.packages[0].version='$VER';fs.writeFileSync('server.json',JSON.stringify(s,null,2)+'\n')"
+          curl -sL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz -o mcp-publisher.tar.gz
+          tar xzf mcp-publisher.tar.gz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
