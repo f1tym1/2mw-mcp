@@ -4,8 +4,7 @@
   "description": "Two Minute Warning threat-intelligence MCP server (stdio). Ask your AI agent about exploited CVEs, actors, malware and detections. Your plan decides what it can see.",
   "type": "module",
   "bin": {
-    "2mw-mcp": "./index.js",
-    "mcp": "./index.js"
+    "2mw-mcp": "index.js"
   },
   "main": "./index.js",
   "engines": {
