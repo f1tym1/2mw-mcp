@@ -1,0 +1,23 @@
+name: publish
+# Publishes @2mw/mcp to npm via OIDC trusted publishing — no token, no OTP, no staging.
+# Trigger: push a tag like v0.1.2, or run manually (Actions tab -> publish -> Run workflow).
+# Requires a one-time npm "Trusted Publisher" config pointing at this repo + workflow.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+  id-token: write        # lets npm authenticate to the registry via OIDC
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm install -g npm@latest   # OIDC trusted publishing needs npm >= 11.5
+      - run: npm ci || npm install
+      - run: npm publish --access public --provenance
