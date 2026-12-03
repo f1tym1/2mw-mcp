@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.f1tym1/2mw-mcp",
+  "description": "Two Minute Warning threat-intelligence MCP server (stdio). Ask your AI agent about exploited CVEs, actors, malware and detections. Your plan decides what it can see.",
+  "repository": {
+    "url": "https://github.com/f1tym1/2mw-mcp",
+    "source": "github",
+    "id": "1481531704"
+  },
+  "version": "0.1.2",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@2mw/mcp",
+      "version": "0.1.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "TMW_API_KEY",
+          "description": "Your 2mw.io API key (Bearer token). Create one at https://2mw.io/pricing",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://2mw.io/mcp"
+    }
+  ]
+}
