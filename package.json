@@ -1,0 +1,49 @@
+{
+  "name": "@2mw/mcp",
+  "version": "0.1.1",
+  "description": "Two Minute Warning threat-intelligence MCP server (stdio). Ask your AI agent about exploited CVEs, actors, malware and detections. Your plan decides what it can see.",
+  "type": "module",
+  "bin": {
+    "2mw-mcp": "./index.js",
+    "mcp": "./index.js"
+  },
+  "main": "./index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "homepage": "https://2mw.io",
+  "files": [
+    "index.js",
+    "lib/",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "threat-intelligence",
+    "cve",
+    "epss",
+    "kev",
+    "2mw"
+  ],
+  "license": "MIT",
+  "private": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/f1tym1/2mw-mcp.git"
+  },
+  "bugs": {
+    "email": "support@2mw.io"
+  },
+  "scripts": {
+    "prepack": "node scripts/sync-catalogue.mjs",
+    "smoke": "node index.js --list-tools"
+  },
+  "mcpName": "io.github.f1tym1/2mw-mcp"
+}
