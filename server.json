@@ -8,12 +8,12 @@
     {
       "src": "https://2mw.io/assets/favicon-512.png",
       "mimeType": "image/png",
-      "sizes": "512x512"
+      "sizes": ["512x512"]
     },
     {
       "src": "https://2mw.io/assets/favicon-192.png",
       "mimeType": "image/png",
-      "sizes": "192x192"
+      "sizes": ["192x192"]
     }
   ],
   "repository": {
