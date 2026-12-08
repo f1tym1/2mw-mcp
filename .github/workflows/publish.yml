@@ -23,11 +23,12 @@ jobs:
       - run: npm ci || npm install
       - run: npm publish --access public --provenance
 
-      # Refresh the official MCP Registry in the SAME run. Best-effort: a registry hiccup must never
-      # fail a successful npm publish (npm ran first). GitHub OIDC authenticates because the server
+      # Refresh the official MCP Registry in the SAME run (npm already published above). This step is
+      # NOT continue-on-error: it hid a schema failure (icons.sizes) for days while the Registry sat at
+      # 0.1.2 and npm moved to 0.1.4. A failure here fails the run so it is seen; npm is unaffected and
+      # the registry can be retried with "Run workflow". GitHub OIDC authenticates because the server
       # name namespace io.github.f1tym1/* matches this repo's owner; no token needed.
       - name: Refresh the official MCP Registry
-        continue-on-error: true
         run: |
           VER=$(node -p "require('./package.json').version")
           # Keep server.json's versions in lockstep with the npm package (single version source).
@@ -35,4 +36,9 @@ jobs:
           curl -sL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz -o mcp-publisher.tar.gz
           tar xzf mcp-publisher.tar.gz mcp-publisher
           ./mcp-publisher login github-oidc
+          ./mcp-publisher validate   # schema errors fail here, before publish
           ./mcp-publisher publish
+          # Prove it landed: the registry must now list this exact version.
+          sleep 5
+          curl -sf "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.f1tym1/2mw-mcp" | grep -q "\"version\":\"$VER\"" \
+            || { echo "::error::MCP Registry does not show $VER after publish"; exit 1; }
