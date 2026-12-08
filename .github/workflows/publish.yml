@@ -21,12 +21,20 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
       - run: npm install -g npm@latest   # OIDC trusted publishing needs npm >= 11.5
       - run: npm ci || npm install
-      - run: npm publish --access public --provenance
+      - name: Publish to npm (idempotent -- skip if this version is already on npm)
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          if npm view "@2mw/mcp@$VER" version >/dev/null 2>&1; then
+            echo "npm already has @2mw/mcp@$VER -- skipping publish (registry refresh still runs)"
+          else
+            npm publish --access public --provenance
+          fi
 
       # Refresh the official MCP Registry in the SAME run (npm already published above). This step is
       # NOT continue-on-error: it hid a schema failure (icons.sizes) for days while the Registry sat at
       # 0.1.2 and npm moved to 0.1.4. A failure here fails the run so it is seen; npm is unaffected and
-      # the registry can be retried with "Run workflow". GitHub OIDC authenticates because the server
+      # the registry can be retried with "Run workflow" (the npm step above is idempotent, so a re-run never fails on an
+      # already-published version -- this bit us 2026-12-08 when the runner died between npm publish and this step). GitHub OIDC authenticates because the server
       # name namespace io.github.f1tym1/* matches this repo's owner; no token needed.
       - name: Refresh the official MCP Registry
         run: |
