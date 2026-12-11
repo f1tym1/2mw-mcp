@@ -1,6 +1,6 @@
 {
   "name": "@2mw/mcp",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Two Minute Warning threat-intelligence MCP server (stdio). Ask your AI agent about exploited CVEs, actors, malware and detections. Your plan decides what it can see.",
   "type": "module",
   "bin": {
