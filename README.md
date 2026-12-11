@@ -36,7 +36,7 @@ Restart the app. The 2mw tools appear automatically.
 | setting | default | notes |
 |---|---|---|
 | `TMW_API_KEY` or `--api-key KEY` | none (required) | Your 2mw API key. The flag wins over the variable. |
-| `TMW_API_BASE` or `--api-base URL` | `https://f1tym1.com/wp-json/f1tym1/v1` | API base. Leave it alone unless support tells you otherwise. |
+| `TMW_API_BASE` or `--api-base URL` | `https://2mw.io` | API base. Leave it alone unless support tells you otherwise. |
 
 Check it without a key or network: `npx -y @2mw/mcp --list-tools`. Other flags: `--help`, `--version`.
 

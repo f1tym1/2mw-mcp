@@ -26,7 +26,8 @@ import { readFileSync } from "node:fs";
 let catalogue;
 try { catalogue = await import("./lib/mcp-tools.js"); }
 catch { catalogue = await import("../2mw-io/functions/_shared/mcp-tools.js"); }
-const { listTools, findTool, callTool, API_BASE_DEFAULT } = catalogue;
+const { listTools, findTool, callTool } = catalogue;
+const API_BASE_DEFAULT = catalogue.CLIENT_API_BASE_DEFAULT || catalogue.API_BASE_DEFAULT;
 
 const VERSION = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
 const argv = process.argv.slice(2);
