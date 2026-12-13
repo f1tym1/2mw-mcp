@@ -46,7 +46,7 @@ Check it without a key or network: `npx -y @2mw/mcp --list-tools`. Other flags: 
 ## Tools
 
 <!-- tools:start -->
-87 tools. Each one is a single call to the 2mw.io API with your key.
+90 tools. Each one is a single call to the 2mw.io API with your key.
 
 | tool | plan | what it does |
 |---|---|---|
@@ -137,6 +137,9 @@ Check it without a key or network: `npx -y @2mw/mcp --list-tools`. Other flags: 
 | `watchlist_list` | Community+ | List the watches on your key: each watch's id, type, value, delivery (email or webhook), when it was added and last checked, and how many new matches the last daily check found. |
 | `watchlist_add` | Analyst+ | Add a watch, and we email you (or POST to your webhook) once a day when something new matches it. |
 | `watchlist_remove` | Community+ | Remove one of your watches by its id (from watchlist_list). |
+| `brand_monitoring_list` | Community+ | List the brands you have asked us to watch for lookalike domains, with each brand's status (pending_verification, pending, provisioned, removing, removed, rejected or live), its official domains, the domain-control check for each domain, and how many brands your plan allows. |
+| `brand_monitoring_add` | Team+ | Add a brand to lookalike-domain monitoring: give its name and up to 10 official domains. |
+| `brand_monitoring_remove` | Community+ | Stop monitoring one of your brands by its brand_slug (from brand_monitoring_list). |
 <!-- tools:end -->
 
 The plan column is a guide; the API makes the real check. A call outside your plan returns the API's own refusal with an upgrade link, and a call over your quota returns its rate-limit message.
