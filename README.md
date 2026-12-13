@@ -6,9 +6,10 @@ Cursor and others). Ask in plain words, for example *"is CVE-2021-44228 actually
 and the agent calls the 2mw API for you.
 
 **Your key, your plan.** Every tool call is made with *your* API key, so your plan's quota and
-delivery options apply exactly as they do on the REST API. The free plan gets a sample (a 30-day
-window and lookups); every paid plan reads all of the data, and the higher plans add request
-volume, seats and delivery options (bulk pull, webhooks, brand monitoring). This server holds no
+delivery options apply exactly as they do on the REST API. The free plan opens 9 of the tools
+(the CVE, actor, malware and identifier lookups, for records of any age) at 50 requests a day and
+500 a month, for non-commercial use; every paid plan reads all of the data, and the higher plans add
+request volume, seats and delivery options (bulk pull, webhooks, brand monitoring). This server holds no
 data and cannot get around the API's checks.
 
 ## Setup
@@ -45,7 +46,7 @@ Check it without a key or network: `npx -y @2mw/mcp --list-tools`. Other flags: 
 ## Tools
 
 <!-- tools:start -->
-84 tools. Each one is a single call to the 2mw.io API with your key.
+87 tools. Each one is a single call to the 2mw.io API with your key.
 
 | tool | plan | what it does |
 |---|---|---|
@@ -133,6 +134,9 @@ Check it without a key or network: `npx -y @2mw/mcp --list-tools`. Other flags: 
 | `bulk_manifest` | Data Feed+ | The datasets available for bulk pull, with row counts, whether each supports deltas, and what is not bulk-exportable and why. |
 | `bulk_snapshot` | Data Feed+ | Page through a whole dataset from the bulk manifest, raw dataset columns, in key order. |
 | `bulk_deltas` | Data Feed+ | The rows of a bulk dataset that changed after a timestamp, same shape as bulk_snapshot. |
+| `watchlist_list` | Community+ | List the watches on your key: each watch's id, type, value, delivery (email or webhook), when it was added and last checked, and how many new matches the last daily check found. |
+| `watchlist_add` | Analyst+ | Add a watch, and we email you (or POST to your webhook) once a day when something new matches it. |
+| `watchlist_remove` | Community+ | Remove one of your watches by its id (from watchlist_list). |
 <!-- tools:end -->
 
 The plan column is a guide; the API makes the real check. A call outside your plan returns the API's own refusal with an upgrade link, and a call over your quota returns its rate-limit message.
