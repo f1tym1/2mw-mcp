@@ -46,7 +46,7 @@ Check it without a key or network: `npx -y @2mw/mcp --list-tools`. Other flags: 
 ## Tools
 
 <!-- tools:start -->
-90 tools. Each one is a single call to the 2mw.io API with your key.
+92 tools. Each one is a single call to the 2mw.io API with your key.
 
 | tool | plan | what it does |
 |---|---|---|
@@ -59,6 +59,7 @@ Check it without a key or network: `npx -y @2mw/mcp --list-tools`. Other flags: 
 | `actor` | Community+ | Everything we hold on one threat actor in a single call: aliases, country and motivation, activity status, ransomware claim history (claimed victims, first and last claim, top target sectors and countries from the crew's own leak-site posts), the malware and campaigns attributed to it, the ATT&CK techniques it uses, and the CVEs it exploits. |
 | `compare` | Analyst+ | Check a 'we beat vendor X' claim in one call: our record for an entity plus the list of per-record fields that vendor publicly documents for that entity type, each marked present_in_ours (true, false or partial) with the path into our record, a summary (fields_theirs, fields_ours_present, overlap_ratio) and ours_only (sections we carry that the vendor's record lacks). |
 | `exploitation_evidence` | Analyst+ | Graded exploitation evidence for a CVE, strongest first: observed (a sample exploited it during our own analysis), reproduced (our own lab reran the exploit and it worked), confirmed (CISA KEV or in-the-wild reporting), static (carried by analysed malware), poc_available (a public exploit exists), scored (EPSS only). |
+| `exploit_fields` | Analyst+ | Per-CVE exploit fields and a maturity grade. |
 | `observed_exploit` | Analyst+ | CVEs where our own first-party analysis confirmed a real sample exploiting the flaw (asserted, not inferred from a score). |
 | `exploit_timing` | Analyst+ | Exploit-before-patch timing and exposure window for CVEs (first exploit date against patch date). |
 | `detection_coverage` | Analyst+ | Which Sigma rules actually detect a CVE, or the absence of any (your detection blind spots). |
@@ -75,8 +76,8 @@ Check it without a key or network: `npx -y @2mw/mcp --list-tools`. Other flags: 
 | `ioc_lookup` | Analyst+ | Enrich an IOC (ip/domain/url/hash) with confidence, attribution and licensed observations, plus a reputation summary (first and last seen, how widely it was reported, the threat types seen on it, whether it is flagged malicious) and the related actors and malware the licensed feeds tie it to. |
 | `ioc_list` | Analyst+ | List indicators (ip/domain/url/hash), newest first, with confidence and first and last seen. |
 | `phishing_nrd` | Analyst+ | Newly-registered domains our model flags as high-risk phishing, corroborated by an independent licence-cleared threat feed. |
-| `typosquats` | Team+ | Certificate-backed typosquat domains impersonating a brand provisioned to your account. |
-| `deltas` | Team+ | What's new since a timestamp: new CVEs, ransomware claims and news events. |
+| `typosquats` | Analyst+ | Certificate-backed typosquat domains impersonating a brand provisioned to your account. |
+| `deltas` | Analyst+ | What's new since a timestamp: new CVEs, ransomware claims and news events. |
 | `search` | Analyst+ | One search box across the records we hold: CVEs, malware families, threat actors, ATT&CK techniques and multi-source news events. |
 | `graph_node` | Analyst+ | The depth-1 neighbourhood of any entity as a node-and-edge graph: the entity plus everything it connects to in one hop, oriented as a directed graph. |
 | `graph_compare` | Analyst+ | What two entities of the same type have in common in the knowledge graph: the entities both of them connect to, with an overlap score (shared count and Jaccard). |
@@ -107,6 +108,7 @@ Check it without a key or network: `npx -y @2mw/mcp --list-tools`. Other flags: 
 | `intel_behavior` | Analyst+ | The behaviours one analysed sample showed at runtime, in plain words (name) with a category (tactic, e.g. |
 | `intel_capability` | Analyst+ | The static capability map for an analysed sample: the capabilities found in the sample's code, mapped to MITRE ATT&CK or the Malware Behavior Catalog, each with a confidence. |
 | `intel_capability_prevalence` | Analyst+ | How rare each capability is across every sample we have analysed: the count of samples showing a given ATT&CK or Malware-Behavior-Catalog capability, so a common trick is told apart from a rare one. |
+| `sample_techniques` | Analyst+ | The MITRE ATT&CK techniques found in each malware sample we analyzed: one row per sample and technique, with the technique id, its MITRE name and tactic, how strong the evidence is, a confidence value, how many places in the file's code point to it, and when we first and last saw it. |
 | `intel_config` | Analyst+ | Configurations extracted from analysed malware samples: the settings a sample was found to carry, one group per sample, with family, file type, disposition and when first seen. |
 | `intel_config_ioc` | Analyst+ | Command-and-control indicators pulled from extracted malware configurations: the domains, URLs and IPs (and decrypted-file references) a family's samples were configured to use, each with when it was last observed. |
 | `intel_config_sample` | Analyst+ | The configuration extracted from one analysed sample, by its sha256: the settings recovered from that specific sample, stated as an outcome. |
@@ -122,7 +124,7 @@ Check it without a key or network: `npx -y @2mw/mcp --list-tools`. Other flags: 
 | `intel_tlsh` | Analyst+ | The TLSH similarity hash computed for an analysed sample, usable for fuzzy matching against other files. |
 | `asn` | Analyst+ | Reputation of one autonomous system (network operator): its name and country, whether it sits on a public ASN drop list, its BGP ranking, the share of its address space on block lists, and the indicators we hold that resolve into it. |
 | `campaigns` | Analyst+ | The campaign catalogue as a filterable list: named intrusion campaigns with aliases, dates, the actors they are attributed to, and their sources. |
-| `brands` | Team+ | The brands provisioned to your account for typosquat monitoring, with each brand's legitimate domains and how many lookalike domains we hold for it. |
+| `brands` | Analyst+ | The brands provisioned to your account for typosquat monitoring, with each brand's legitimate domains and how many lookalike domains we hold for it. |
 | `brand_phishing` | Analyst+ | Lookalike domains impersonating well-known brands that are confirmed against live phishing reports: the brand, the domain, its typosquat score and tier, when we first saw it, and the phishing evidence. |
 | `provenance` | OEM | The source-provenance and attribution kit: every source behind the data with its licence, whether it may be redistributed, the attribution text it requires, and any use restriction. |
 | `vendor_advisories` | Analyst+ | One vendor's security-advisory feed: advisory id, title, the CVEs it covers, severity, dates and the link. |
@@ -138,7 +140,7 @@ Check it without a key or network: `npx -y @2mw/mcp --list-tools`. Other flags: 
 | `watchlist_add` | Analyst+ | Add a watch, and we email you (or POST to your webhook) once a day when something new matches it. |
 | `watchlist_remove` | Community+ | Remove one of your watches by its id (from watchlist_list). |
 | `brand_monitoring_list` | Community+ | List the brands you have asked us to watch for lookalike domains, with each brand's status (pending_verification, pending, provisioned, removing, removed, rejected or live), its official domains, the domain-control check for each domain, and how many brands your plan allows. |
-| `brand_monitoring_add` | Team+ | Add a brand to lookalike-domain monitoring: give its name and up to 10 official domains. |
+| `brand_monitoring_add` | Analyst+ | Add a brand to lookalike-domain monitoring: give its name and up to 10 official domains. |
 | `brand_monitoring_remove` | Community+ | Stop monitoring one of your brands by its brand_slug (from brand_monitoring_list). |
 <!-- tools:end -->
 
