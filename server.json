@@ -25,12 +25,12 @@
     "source": "github",
     "id": "1481531704"
   },
-  "version": "0.1.10",
+  "version": "0.1.15",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@2mw/mcp",
-      "version": "0.1.10",
+      "version": "0.1.15",
       "transport": {
         "type": "stdio"
       },
