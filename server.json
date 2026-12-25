@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.f1tym1/2mw-mcp",
-  "title": "2mw MCP: threat intel for AI agents",
-  "description": "Threat intel for AI agents: one call returns a CVE with its actors, techniques and detections.",
+  "title": "Two Minute Warning (2MW): threat intel for AI agents",
+  "description": "Two Minute Warning threat intel: one call returns a CVE with its actors, techniques and detections.",
   "websiteUrl": "https://2mw.io",
   "icons": [
     {
@@ -25,12 +25,12 @@
     "source": "github",
     "id": "1481531704"
   },
-  "version": "0.1.17",
+  "version": "0.1.18",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@2mw/mcp",
-      "version": "0.1.17",
+      "version": "0.1.18",
       "transport": {
         "type": "stdio"
       },

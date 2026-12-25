@@ -1,13 +1,14 @@
 # @2mw/mcp: Two Minute Warning MCP server
 
-Wire **Two Minute Warning** threat intelligence into any MCP-compatible AI agent (Claude Desktop,
-Cursor and others). Ask in plain words, for example *"is CVE-2021-44228 actually being exploited?"*,
+Wire [**Two Minute Warning**](https://2mw.io) (2MW) threat intelligence into any MCP-compatible AI agent
+(Claude Desktop, Cursor and others). Ask in plain words, for example *"is CVE-2021-44228 actually being exploited?"*,
 *"what's the weaponization graph for Akira?"* or *"which of these CVEs have no detection rule?"*,
 and the agent calls the 2mw API for you.
 
 **Your key, your plan.** Every tool call is made with *your* API key, so your plan's quota and
-delivery options apply exactly as they do on the REST API. The free plan opens 9 of the tools
-(the CVE, actor, malware and identifier lookups, for records of any age) at 50 requests a day and
+delivery options apply exactly as they do on the REST API. The free plan opens 11 of the tools
+(the CVE, actor, malware, entity and identifier lookups, for records of any age, plus your plan status
+and listing or removing your own watches and monitored brands) at 50 requests a day and
 500 a month, for non-commercial use; every paid plan reads all of the data, and the higher plans add
 request volume, seats and delivery options (bulk pull, webhooks, brand monitoring). This server holds no
 data and cannot get around the API's checks.
@@ -54,21 +55,21 @@ Check it without a key or network: `npx -y @2mw/mcp --list-tools`. Other flags: 
 | `exploited` | Analyst+ | The CVEs worth patching right now, ranked. |
 | `cve_full` | Analyst+ | Everything we hold on one CVE in a single call: scores (CVSS, EPSS and its movement), exploitation status (KEV, in-the-wild, exploit availability, first-party confirmation, and whether our own lab reproduced the exploit), affected products and version ranges, patch timeline, the malware, actors and campaigns that use it, ATT&CK techniques, detection coverage, and source provenance. |
 | `related` | Analyst+ | Pivot the knowledge graph: give any entity and get its related entities in one call. |
-| `vendor` | Analyst+ | Everything we hold on one vendor in a single call: the CVEs it has published advisories for, its advisory feed, its patch velocity (median and p90 days to patch, how many of its CVEs were exploited before a patch existed, how many are on CISA KEV), the products its CVEs most affect, and the actors and malware that exploit the CVEs it advises on (the vendor to CVE to attacker join). |
+| `vendor` | Analyst+ | Everything we hold on one vendor in a single call: the CVEs it has published advisories for, its advisory feed, its patch velocity (median and p90 days to patch, how many of its CVEs have a first exploit date earlier than the first fix date on record, how many are on CISA KEV), the products its CVEs most affect, and the actors and malware that exploit the CVEs it advises on (the vendor to CVE to attacker join). |
 | `sector` | Analyst+ | Everything we hold on one industry sector in a single call: the actors and malware that claimed victims in it (from the crews' own leak-site posts, marked observed, never an assessment of intent), the ransomware groups hitting it, and the CVEs reported alongside those groups ranked KEV-first then by EPSS. |
 | `actor` | Community+ | Everything we hold on one threat actor in a single call: aliases, country and motivation, activity status, ransomware claim history (claimed victims, first and last claim, top target sectors and countries from the crew's own leak-site posts), the malware and campaigns attributed to it, the ATT&CK techniques it uses, the CVEs it exploits, and related_actors: other crews tied to it (the same leak operation under another name, a rebrand, or a leak site reposting another crew's earlier victims), each inferred with its confidence and the measured victim overlap (shared victims, dates, median lag). |
 | `compare` | Analyst+ | Check a 'we beat vendor X' claim in one call: our record for an entity plus the list of per-record fields that vendor publicly documents for that entity type, each marked present_in_ours (true, false or partial) with the path into our record, a summary (fields_theirs, fields_ours_present, overlap_ratio) and ours_only (sections we carry that the vendor's record lacks). |
 | `exploitation_evidence` | Analyst+ | Graded exploitation evidence for a CVE, strongest first: observed (a sample exploited it during our own analysis), reproduced (our own lab reran the exploit and it worked), confirmed (CISA KEV or in-the-wild reporting), static (carried by analysed malware), poc_available (a public exploit exists), scored (EPSS only). |
 | `exploit_fields` | Analyst+ | Per-CVE exploit fields and a maturity grade. |
 | `observed_exploit` | Analyst+ | CVEs where our own first-party analysis confirmed a real sample exploiting the flaw (asserted, not inferred from a score). |
-| `exploit_timing` | Analyst+ | Exploit-before-patch timing and exposure window for CVEs (first exploit date against patch date). |
+| `exploit_timing` | Analyst+ | Exploit-before-patch timing for CVEs: the first exploit date on record against the first fix date on record, and the gap in days (exposure window). |
 | `detection_coverage` | Analyst+ | Which Sigma rules actually detect a CVE, or the absence of any (your detection blind spots). |
 | `technique` | Analyst+ | Resolve a MITRE ATT&CK technique and pivot the OTHER way: the malware, actors, campaigns and CVEs that use or enable it, plus defensive coverage (detections, mitigations, atomic tests). |
 | `technique_coverage` | Analyst+ | Everything we hold for one MITRE ATT&CK technique in a single call: the technique record, the actors, malware and campaigns asserted to use it, the CVEs mapped to it, detection content counts by type (Sigma rules by level and log source, first-party lab capability prevalence, family signature rule count), ATT&CK and D3FEND mitigations, Atomic Red Team test coverage, and a procedures section: for each actor, malware or campaign edge, the procedure text and the public report it came from, so you can check the sighting source yourself. |
 | `technique_sightings` | Analyst+ | The actors and malware families seen using one MITRE ATT&CK technique across published security reporting (news coverage, vendor research and government advisories). |
 | `entity_technique_sightings` | Analyst+ | The MITRE ATT&CK techniques one actor or malware family is seen using across published security reporting (news coverage, vendor research and government advisories). |
 | `weaponization_graph` | Analyst+ | Traverse the weaponization graph from a malware family, actor or campaign: CVE -> malware -> actor -> campaign. |
-| `patch_velocity` | Analyst+ | How fast a vendor ships fixes: median and p90 days to patch, how many of its CVEs were exploited before a patch existed, and how many are on CISA KEV. |
+| `patch_velocity` | Analyst+ | How fast a vendor ships fixes: median and p90 days to patch, how many of its CVEs have a first exploit date earlier than the first fix date on record, and how many are on CISA KEV. |
 | `ransomware_sector` | Analyst+ | Ransomware exposure by sector: which groups hit a sector, with the CVEs reported alongside each group (inferred, each with a confidence score). |
 | `lab_unique_c2` | Analyst+ | Command-and-control infrastructure our first-party analysis surfaced that the public IOC feeds do NOT carry (status=lab_unique), or the set both we and a public feed agree on (corroborated). |
 | `first_party_c2` | Analyst+ | C2 domains real samples beaconed to during our own first-party analysis, filtered for noise: confirmed (also present in the extracted malware configuration) or corroborated (also present in a licence-cleared threat feed). |
